@@ -2,19 +2,21 @@
 
 namespace TccZendLoggerPsr\Factory;
 
-use TccZendLoggerPsr\Log\Logger;
-use Zend\Log\Writer\Stream;
+use TccZendLoggerPsr\Log\ChannelLoggerBuilder;
 use Zend\ServiceManager\FactoryInterface;
 use Zend\ServiceManager\ServiceLocatorInterface;
 
+/**
+ * 'tcc_logger': the application's main log, the 'app' channel. Other channels are 'tcc_logger.<channel>'
+ * (see ChannelLoggerAbstractFactory).
+ */
 class LoggerFactory implements FactoryInterface
 {
-    public function createService(ServiceLocatorInterface $sl) {
-        // TODO: Should take more configuration but this does what is needed for now
+    public function createService(ServiceLocatorInterface $sl)
+    {
         $config = $sl->get('config');
-        $logger = new Logger();
-        $logger->addWriter(new Stream($config['tcc_logger']['log_location']));
+        $config = isset($config['tcc_logger']) ? $config['tcc_logger'] : [];
 
-        return $logger;
+        return (new ChannelLoggerBuilder($config))->build(ChannelLoggerBuilder::DEFAULT_CHANNEL);
     }
 }

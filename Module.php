@@ -10,8 +10,13 @@ class Module implements AutoloaderProviderInterface, ServiceProviderInterface
     public function getServiceConfig() {
         return [
             'factories' => [
+                // The main log, the 'app' channel.
                 'tcc_logger' => 'TccZendLoggerPsr\Factory\LoggerFactory'
-            ]
+            ],
+            'abstract_factories' => [
+                // Any other channel: 'tcc_logger.<channel>'.
+                'TccZendLoggerPsr\Factory\ChannelLoggerAbstractFactory',
+            ],
         ];
     }
 

@@ -9,9 +9,22 @@ class Logger implements PsrLoggerInterface
 {
     protected $logger;
 
-    public function __construct(array $options = null)
+    /**
+     * @param ZendLogger|array|null $options A Zend logger to wrap, or the options to create one.
+     */
+    public function __construct($options = null)
     {
-        $this->logger = new ZendLogger($options);
+        $this->logger = $options instanceof ZendLogger ? $options : new ZendLogger($options);
+    }
+
+    /**
+     * The wrapped Zend logger, e.g. for ZendLogger::registerErrorHandler().
+     *
+     * @return ZendLogger
+     */
+    public function getZendLogger()
+    {
+        return $this->logger;
     }
 
     public function __call($function, $args)
@@ -61,6 +74,7 @@ class Logger implements PsrLoggerInterface
 
     public function log($level, $message, array $context = array())
     {
-        return $this->logger->log($level, $message, $context);
+        // PSR-3 levels are names ('error'); Zend wants its priority numbers.
+        return $this->logger->log(ChannelLoggerBuilder::priority($level), $message, $context);
     }
 }
